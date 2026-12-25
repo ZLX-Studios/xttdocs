@@ -9,7 +9,16 @@
   XTT Docs Reader — exported as articles/index.html in the xttdocs repo,
   served at docs.xtt.one/articles/.
 
+  NO READER HOMEPAGE. This file is JUST the reader: it only ever shows an
+  article. No ?id= (or only a modifier) opens Getting started directly —
+  there is no landing/index view in here, and the sidebar exists purely
+  for continuity: jumping between articles and sections without leaving.
+  No compatibility compromises either: stormy uses scroll-driven
+  animations, view transitions, backdrop-filter, color-mix, :has() and
+  friends without apology. Old phones can cope or not; not our problem.
+
   Reads ?id= from the URL (?article= still works as a legacy fallback):
+    (no id)                         -> Getting started, stormy
     ?id=direct57                    -> stormy (the DEFAULT): matches the XTTDOCS homepage
     ?id=direct57/direct:stormy      -> same thing, said out loud
     ?id=direct57/direct:null        -> white and not styled, exactly as it always was
@@ -26,7 +35,7 @@
   match: slim XTT Grey (#191919) bar, hamburger left, white XTTDOCS logo
   centered, light-mode toggle and xtt.one link right; opening the sidebar
   slides the bar up out of the way. The sidebar holds an Articles dropdown
-  (top, Docs home first), on-this-page links, an XTT Links dropdown, and
+  (top), on-this-page links with scrollspy, an XTT Links dropdown, and
   settings: light mode (remembered) and optional menu music —
   "Burning Bright", off by default, served from /menu-music.mp3 on the live
   site (assets/menu-music.mp3 in the Muse artifact preview).
@@ -1059,8 +1068,202 @@
   }
   body.stormy .sidebar-foot .mono { color: var(--side-ink); font-size: 11.5px; }
   body.stormy #sidebar a.sidebar-link.docs-extra { display: none; }
-  #sidebar a.sidebar-link.docs-home-link { display: none; }
-  body.stormy #sidebar a.sidebar-link.docs-home-link { display: flex; }
+
+
+  /* ============ STORMY, ALL OUT — no compatibility, no mercy ============
+     Scroll-driven animations, view transitions, backdrop-filter,
+     color-mix, container queries, :has(). If a 15-year-old phone
+     chokes on this, that is between the phone and its maker. */
+  @property --mx { syntax: "<length>"; inherits: true; initial-value: 0px; }
+  @property --my { syntax: "<length>"; inherits: true; initial-value: 0px; }
+  html:has(> body.stormy) { scroll-behavior: smooth; }
+  body.stormy { text-wrap: pretty; }
+  body.stormy::before {
+    background:
+      radial-gradient(760px 420px at calc(50% + var(--mx)) calc(-90px + var(--my)), var(--s-glow), transparent 68%),
+      radial-gradient(560px 320px at calc(88% - var(--mx)) 30%, var(--s-glow-soft), transparent 70%),
+      linear-gradient(180deg, var(--s-bg2), var(--s-bg) 88%);
+  }
+  body.stormy h1 { view-transition-name: article-title; text-wrap: balance; }
+  body.stormy .crumb { view-transition-name: article-crumb; }
+  ::view-transition-old(article-title), ::view-transition-new(article-title),
+  ::view-transition-old(article-crumb), ::view-transition-new(article-crumb) {
+    animation-duration: .45s;
+    animation-timing-function: cubic-bezier(.32,.72,.24,1);
+  }
+  ::view-transition-old(root) { animation: stormy-vt-out .32s cubic-bezier(.32,.72,.24,1) both; }
+  ::view-transition-new(root) { animation: stormy-vt-in .45s cubic-bezier(.32,.72,.24,1) both; }
+  @keyframes stormy-vt-out { to { opacity: 0; transform: translateY(-14px) scale(.995); filter: blur(3px); } }
+  @keyframes stormy-vt-in { from { opacity: 0; transform: translateY(22px) scale(.995); filter: blur(3px); } }
+
+  /* Reading progress — pure scroll-driven animation, zero JS. */
+  #read-progress {
+    position: fixed; top: 0; left: 0; right: 0; height: 3px;
+    z-index: 90; pointer-events: none;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--s-solid) 35%, transparent), var(--s-solid));
+    box-shadow: 0 0 14px var(--s-glow);
+    transform-origin: 0 50%; transform: scaleX(0);
+    animation: read-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes read-progress { to { transform: scaleX(1); } }
+
+  /* Hero entrance + section reveals, driven by scroll position. */
+  @keyframes stormy-hero-in { from { opacity: 0; transform: translateY(20px); filter: blur(6px); } }
+  body.stormy .crumb { animation: stormy-hero-in .55s cubic-bezier(.22,.8,.24,1) both; }
+  body.stormy h1 { animation: stormy-hero-in .65s cubic-bezier(.22,.8,.24,1) .07s both, stormy-shine 5.5s ease-in-out 1.1s infinite; }
+  body.stormy .lead { animation: stormy-hero-in .65s cubic-bezier(.22,.8,.24,1) .15s both; }
+  body.stormy .article-meta { animation: stormy-hero-in .65s cubic-bezier(.22,.8,.24,1) .23s both; }
+  @supports (animation-timeline: view()) {
+    body.stormy section, body.stormy .article-nav {
+      animation: stormy-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 42%;
+    }
+  }
+  @keyframes stormy-rise {
+    from { opacity: .35; transform: translateY(28px) scale(.985); filter: blur(2px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+
+  /* Glass panel cards with section numbers. */
+  .stormy-wrap { container-type: inline-size; }
+  body.stormy section {
+    position: relative;
+    background: linear-gradient(165deg,
+      color-mix(in srgb, var(--s-panel2) 84%, transparent),
+      color-mix(in srgb, var(--s-panel) 84%, transparent) 62%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: 0 18px 50px color-mix(in srgb, var(--s-solid) 6%, transparent),
+                inset 0 1px 0 color-mix(in srgb, var(--s-solid) 9%, transparent);
+    transition: border-color .25s ease, transform .35s cubic-bezier(.22,.8,.24,1), box-shadow .35s ease;
+  }
+  body.stormy section:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 26px 64px color-mix(in srgb, var(--s-solid) 10%, transparent),
+                inset 0 1px 0 color-mix(in srgb, var(--s-solid) 12%, transparent);
+  }
+  body.stormy section[data-num]::after {
+    content: attr(data-num);
+    position: absolute; top: 20px; right: 24px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; font-weight: 700; letter-spacing: .14em;
+    color: var(--s-faint);
+  }
+  @container (max-width: 520px) {
+    body.stormy section { padding: 22px 20px; border-radius: 18px; }
+    body.stormy section[data-num]::after { top: 16px; right: 18px; }
+  }
+  body.stormy .route, body.stormy .notarget {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition: border-color .25s ease, box-shadow .35s ease;
+  }
+  body.stormy .route:hover, body.stormy .notarget:hover {
+    border-color: var(--s-line);
+    box-shadow: 0 14px 40px color-mix(in srgb, var(--s-solid) 9%, transparent);
+  }
+  body.stormy a { text-decoration-thickness: 1px; transition: text-decoration-thickness .15s ease; }
+  body.stormy a:hover { text-decoration-thickness: 3px; }
+
+  /* Article meta pills: position, reading time, skin. */
+  .article-meta {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    margin: 24px auto 0;
+  }
+  .meta-pill {
+    font-size: 12px; font-weight: 700; letter-spacing: .06em;
+    color: var(--s-muted);
+    border: 1px solid var(--s-line-soft);
+    background: color-mix(in srgb, var(--s-panel) 72%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-radius: 999px; padding: 6px 12px;
+  }
+  .meta-pill b { color: var(--s-ink); }
+  .meta-pill kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; color: var(--s-ink);
+  }
+
+  /* Prev / next — continuity without ever going home. */
+  .article-nav {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-top: 44px;
+  }
+  @media (max-width: 560px) { .article-nav { grid-template-columns: 1fr; } }
+  .article-nav a {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: block; padding: 22px;
+    border: 1px solid var(--s-line-soft); border-radius: 20px;
+    background: linear-gradient(165deg,
+      color-mix(in srgb, var(--s-panel2) 84%, transparent),
+      color-mix(in srgb, var(--s-panel) 84%, transparent) 62%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    color: var(--s-ink); text-decoration: none; font-weight: 400;
+    transition: border-color .25s ease, transform .35s cubic-bezier(.22,.8,.24,1), box-shadow .35s ease;
+  }
+  .article-nav a::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: var(--s-solid);
+    transform: scaleY(0); transform-origin: bottom;
+    transition: transform .42s cubic-bezier(.32,.72,.24,1);
+  }
+  .article-nav a:hover, .article-nav a:focus-visible {
+    transform: translateY(-3px); border-color: var(--s-solid);
+    box-shadow: 0 24px 56px color-mix(in srgb, var(--s-solid) 14%, transparent);
+  }
+  .article-nav a:hover::before, .article-nav a:focus-visible::before { transform: scaleY(1); }
+  .article-nav a:focus-visible { outline: 2px solid var(--s-ink); outline-offset: 3px; }
+  .article-nav .nav-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--s-faint);
+    transition: color .3s ease;
+  }
+  .article-nav .nav-next .nav-label { justify-content: flex-end; }
+  .article-nav .nav-arrow { transition: transform .35s cubic-bezier(.22,.8,.24,1); }
+  .article-nav a:hover .nav-arrow { transform: translateX(5px); }
+  .article-nav .nav-prev:hover .nav-arrow { transform: translateX(-5px); }
+  .article-nav .nav-title {
+    display: block; margin-top: 10px;
+    font-size: clamp(22px, 5vw, 28px); font-weight: 800; letter-spacing: -.02em;
+    overflow-wrap: anywhere; transition: color .3s ease;
+  }
+  .article-nav .nav-sub {
+    display: block; margin-top: 5px;
+    font-size: 14px; line-height: 1.5; color: var(--s-muted);
+    transition: color .3s ease;
+  }
+  .article-nav .nav-next { text-align: right; }
+  .article-nav a:hover .nav-label, .article-nav a:hover .nav-title,
+  .article-nav a:focus-visible .nav-label, .article-nav a:focus-visible .nav-title { color: var(--s-on-solid); }
+  .article-nav a:hover .nav-sub, .article-nav a:focus-visible .nav-sub {
+    color: color-mix(in srgb, var(--s-on-solid) 72%, transparent);
+  }
+
+  /* Scrollspy: the sidebar knows where you are. */
+  body.stormy #sidebar a.sidebar-link.toc-active {
+    background: var(--side-wash-strong); color: var(--side-ink);
+    box-shadow: inset 0 0 0 1px var(--side-line);
+  }
+  body.stormy #sidebar a.sidebar-link.toc-active .dot {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--side-ink) 18%, transparent);
+  }
+  /* Sidebar open: the article behind it recedes. Continuity, but make it cinema. */
+  body.stormy .stormy-wrap { transition: transform .42s cubic-bezier(.32,.72,.24,1), filter .42s ease; }
+  body.stormy.sidebar-open .stormy-wrap { transform: scale(.985); filter: blur(2px) brightness(.75); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:has(> body.stormy) { scroll-behavior: auto; }
+    body.stormy .crumb, body.stormy h1, body.stormy .lead, body.stormy .article-meta,
+    body.stormy section, body.stormy .article-nav { animation: none; }
+    body.stormy section:hover, .article-nav a:hover { transform: none; }
+    body.stormy.sidebar-open .stormy-wrap { transform: none; filter: none; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  }
 
   [hidden] { display: none !important; }
 
@@ -1205,6 +1408,14 @@
     : 'stormy';
   var slug = articleId.split('/direct:')[0].replace(/^direct:[^/]*$/, '').toLowerCase();
 
+  /* NO READER HOMEPAGE: no article asked for means Getting started,
+     straight into the reader. The URL is corrected in place so what
+     you see is what you can copy. There is no landing view to land on. */
+  if (!slug) {
+    slug = 'getting-started';
+    history.replaceState(null, '', '?id=' + slug + '/direct:' + effMod + window.location.hash);
+  }
+
   /* On the live site this file lives at /articles/; in preview it doesn't. */
   var onSite = /\/(articles|read)(\/|$)/.test(window.location.pathname);
 
@@ -1250,6 +1461,7 @@
         { id: 'how-docs-work', heading: 'How these docs work', blocks: [
           { p: 'Every article lives at `docs.xtt.one/articles/` and is picked by the `?id=` in the URL — for example, `?id=getting-started` is this page. Congratulations, you have already mastered the hardest part, which was clicking a link.' },
           { p: 'The bit after the slash is the **direct57 Modifier**, and it controls styling across the whole site. Say nothing and you get the default, `direct:stormy`: black and white, matching the Docs homepage, dramatic but tasteful, like a thunderstorm in a suit. `direct:null` means plain — black text on a white page, unchanged since forever, refusing all fashion advice. And `direct:index` is the old purple reader, demoted to fallback duty: dark, purple, snowing indoors. Same article in all three; only the outfit changes, like a very committed cosplayer.' },
+          { p: 'One more thing: **the reader has no homepage.** Open it with no article picked and it does not show you a landing page, a menu of menus, or a tasteful void — it opens this article, immediately, like it means it. The sidebar is for continuity: article to article, section to section, never back to some lobby. Lobbies are for hotels.' },
           { p: 'Prefer it bright but still styled? Open the sidebar and turn on **light mode**. The top bar stays Classic XTT Grey (`#191919`) — some things are sacred.' }
         ]}
       ]
@@ -1485,37 +1697,45 @@
     html += '<p class="crumb">XTT Docs &nbsp;/&nbsp; <b>' + esc(current.slug) + '</b></p>';
     html += '<h1' + (current.title.length > 10 ? ' class="long"' : '') + '>' + esc(current.title) + '</h1>';
     html += '<p class="lead">' + inline(current.lead) + '</p>';
+    if (stormy) {
+      var idx = ARTICLES.indexOf(current);
+      var words = (current.lead + ' ' + current.sections.map(function (sec) {
+        return sec.heading + ' ' + sec.blocks.map(function (b) {
+          return b.p || (b.ul || []).join(' ') || '';
+        }).join(' ');
+      }).join(' ')).replace(/[*`[\]()]/g, '').split(/\s+/).filter(Boolean).length;
+      html += '<div class="article-meta">' +
+        '<span class="meta-pill">Article <b>' + (idx + 1) + ' / ' + ARTICLES.length + '</b></span>' +
+        '<span class="meta-pill"><b>' + Math.max(1, Math.round(words / 200)) + ' min</b> read</span>' +
+        '<span class="meta-pill"><b>' + words + '</b> words</span>' +
+        '<span class="meta-pill"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> switch article</span></div>';
+    }
     for (var s = 0; s < current.sections.length; s++) {
       var sec = current.sections[s];
-      html += '<section id="' + sec.id + '"><h2>' + esc(sec.heading) + '</h2>';
+      html += '<section id="' + sec.id + '"' +
+        (stormy ? ' data-num="' + String(s + 1).padStart(2, '0') + '"' : '') +
+        '><h2>' + esc(sec.heading) + '</h2>';
       for (var b = 0; b < sec.blocks.length; b++) html += blockHtml(sec.blocks[b]);
       html += '</section>';
+    }
+    if (stormy) {
+      /* Continuity: previous / next article, looping forever.
+         You never need a homepage to get to the next article. */
+      var prev = ARTICLES[(idx - 1 + ARTICLES.length) % ARTICLES.length];
+      var next = ARTICLES[(idx + 1) % ARTICLES.length];
+      html += '<nav class="article-nav" aria-label="More articles">' +
+        '<a class="nav-prev" href="' + articleHref(prev.slug) + '">' +
+          '<span class="nav-label"><span class="nav-arrow">&larr;</span> Previous article</span>' +
+          '<span class="nav-title">' + esc(prev.title) + '</span>' +
+          '<span class="nav-sub">' + esc(prev.sub) + '</span></a>' +
+        '<a class="nav-next" href="' + articleHref(next.slug) + '">' +
+          '<span class="nav-label">Next article <span class="nav-arrow">&rarr;</span></span>' +
+          '<span class="nav-title">' + esc(next.title) + '</span>' +
+          '<span class="nav-sub">' + esc(next.sub) + '</span></a></nav>';
     }
     html += '<a class="back" id="back-link" href="https://xtt.one">&larr;&nbsp; Back to xtt.one</a>';
     html += '<footer><span>docs.xtt.one/articles/?id=' + current.slug + '/direct:' +
       effMod + '</span><span><a href="https://xtt.one">xtt.one</a></span></footer>';
-  } else if (!slug) {
-    document.title = 'XTT Docs';
-    tocSections = [
-      { id: 'articles', heading: 'Articles' },
-      { id: 'the-modifier', heading: 'The direct: modifier' }
-    ];
-    html += '<p class="crumb">XTT Docs</p>';
-    html += '<h1>XTT Docs</h1>';
-    html += '<p class="lead">Documentation for <strong>XTT</strong> — what everything is, where it lives, and how it works. Yes, the docs have docs. No, we will not be taking questions about that.</p>';
-    html += '<section id="articles"><h2>Articles</h2><ul>';
-    for (var a = 0; a < ARTICLES.length; a++) {
-      html += '<li><a href="' + articleHref(ARTICLES[a].slug) + '">' + esc(ARTICLES[a].title) +
-        '</a> — ' + esc(ARTICLES[a].sub.charAt(0).toLowerCase() + ARTICLES[a].sub.slice(1)) + '.</li>';
-    }
-    html += '</ul></section>';
-    html += '<section id="the-modifier"><h2>The direct: modifier</h2>' +
-      '<p>Articles are opened with <code>?id=</code> in the URL, and the bit after the slash picks the skin. ' +
-      'Say nothing and you get <code>direct:stormy</code>, the default: black and white, matching the Docs homepage, very serious, very stormy. ' +
-      '<code>direct:null</code> is plain white and has not changed one pixel since the dawn of time. ' +
-      'And <code>direct:index</code> summons the old purple reader, now kept in the basement as the fallback, where it snows indoors and nobody judges it.</p></section>';
-    html += '<a class="back" id="back-link" href="https://xtt.one">&larr;&nbsp; Back to xtt.one</a>';
-    html += '<footer><span>docs.xtt.one/articles/</span><span><a href="https://xtt.one">xtt.one</a></span></footer>';
   } else {
     var pretty = slug.split('/').pop().replace(/[-_]+/g, ' ').trim() || slug;
     document.title = pretty + ' — XTT Docs';
@@ -1545,8 +1765,8 @@
 
   /* ================= SIDEBAR: ARTICLES + TOC ================= */
   var articlesList = document.getElementById('articles-list');
-  var listHtml = '<a class="sidebar-link docs-home-link" href="https://docs.xtt.one/index">' +
-    '<span class="dot"></span><span>Docs home<span class="sub">docs.xtt.one/index</span></span></a>';
+  /* Sidebar = continuity between articles. Nothing else gets in. */
+  var listHtml = '';
   for (var n = 0; n < ARTICLES.length; n++) {
     var art = ARTICLES[n];
     var isCurrent = current && art.slug === current.slug;
@@ -1560,7 +1780,7 @@
   if (tocSections.length) {
     var tocHtml = '';
     for (var t = 0; t < tocSections.length; t++) {
-      tocHtml += '<a class="sidebar-link" href="#' + tocSections[t].id + '">' +
+      tocHtml += '<a class="sidebar-link" data-toc="' + tocSections[t].id + '" href="#' + tocSections[t].id + '">' +
         '<span class="dot"></span><span>' + esc(tocSections[t].heading) + '</span></a>';
     }
     document.getElementById('toc-list').innerHTML = tocHtml;
@@ -1585,8 +1805,14 @@
     try { window.localStorage.setItem('xttdocs-theme', on ? 'light' : 'dark'); } catch (e) {}
     applyTheme();
   }
-  themeButton.addEventListener('click', function () { setTheme(!light); });
-  themeSwitch.addEventListener('click', function () { setTheme(!light); });
+  function toggleTheme() {
+    if (stormy && document.startViewTransition &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(function () { setTheme(!light); });
+    } else setTheme(!light);
+  }
+  themeButton.addEventListener('click', toggleTheme);
+  themeSwitch.addEventListener('click', toggleTheme);
 
   /* ================= SNOW (styled mode, dark only) ================= */
   var snowStarted = false;
@@ -1761,6 +1987,66 @@
         sync();
       });
     })(dropdowns[d]);
+  }
+
+  /* ================= STORMY, ALL OUT =================
+     No compatibility layer. Modern browser or bust. */
+  if (stormy) {
+    /* Cross-document view transitions between articles. */
+    var vt = document.createElement('style');
+    vt.textContent = '@view-transition { navigation: auto; }';
+    document.head.appendChild(vt);
+
+    /* Reading progress bar (animated purely by scroll-timeline CSS). */
+    var progress = document.createElement('div');
+    progress.id = 'read-progress';
+    progress.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(progress);
+
+    /* Scrollspy: sidebar TOC tracks the section you are reading. */
+    var tocById = {};
+    sidebar.querySelectorAll('[data-toc]').forEach(function (a) { tocById[a.dataset.toc] = a; });
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        Object.values(tocById).forEach(function (a) { a.classList.remove('toc-active'); });
+        var link = tocById[entry.target.id];
+        if (link) link.classList.add('toc-active');
+      });
+    }, { rootMargin: '-18% 0px -68% 0px' });
+    articleEl.querySelectorAll('section[id]').forEach(function (sec) { spy.observe(sec); });
+
+    /* Arrow keys walk the article loop. [ and ] too, for the keyboard goblins. */
+    if (current) {
+      var cur = ARTICLES.indexOf(current);
+      document.addEventListener('keydown', function (e) {
+        if (sidebarOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowRight' || e.key === ']') {
+          window.location.href = articleHref(ARTICLES[(cur + 1) % ARTICLES.length].slug);
+        } else if (e.key === 'ArrowLeft' || e.key === '[') {
+          window.location.href = articleHref(ARTICLES[(cur - 1 + ARTICLES.length) % ARTICLES.length].slug);
+        }
+      });
+    }
+
+    /* Hero glow follows the pointer, lerped. Fine pointers only. */
+    if (window.matchMedia('(pointer: fine)').matches &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
+      var glide = function () {
+        cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
+        document.body.style.setProperty('--mx', cx.toFixed(1) + 'px');
+        document.body.style.setProperty('--my', cy.toFixed(1) + 'px');
+        raf = (Math.abs(tx - cx) > 0.4 || Math.abs(ty - cy) > 0.4)
+          ? requestAnimationFrame(glide) : null;
+      };
+      window.addEventListener('pointermove', function (e) {
+        tx = (e.clientX / window.innerWidth - 0.5) * 180;
+        ty = (e.clientY / window.innerHeight - 0.5) * 90;
+        if (!raf) raf = requestAnimationFrame(glide);
+      }, { passive: true });
+    }
   }
 })();
 </script>
