@@ -19,8 +19,8 @@
   main page; direct:null, a missing modifier, or any other value means the
   boring XTT page: black text and black logo on a white background.
 
-  Both modes get a slim black top bar: hamburger on the left, XTT logo
-  centered. The hamburger opens the modern black sidebar — docs navigation,
+  Both modes get a slim XTT Grey (#191919) top bar: hamburger on the left,
+  XTT logo centered. The hamburger opens the matching XTT Grey sidebar — docs navigation,
   on-this-page links for direct57, XTT links. Close it with the X, the
   backdrop, or Escape.
 
@@ -270,7 +270,7 @@
     z-index: 65;
     height: calc(52px + env(safe-area-inset-top, 0px));
     padding-top: env(safe-area-inset-top, 0px);
-    background: #050506;
+    background: #191919;
     border-bottom: 1px solid rgba(155,140,255,.28);
     display: flex;
     align-items: center;
@@ -286,7 +286,7 @@
     pointer-events: none;
   }
   /* ID selector so boring mode's black-logo filter and direct mode's
-     larger logo height never reach the bar — white on black, always. */
+     larger logo height never reach the bar — white on XTT Grey, always. */
   #topbar .logo { height: 26px; width: auto; display: block; filter: none; }
   .topbar-brand .docs-word {
     font-size: 15px;
@@ -338,7 +338,7 @@
     top: 0; left: 0; bottom: 0;
     z-index: 80;
     width: min(324px, 88vw);
-    background: linear-gradient(180deg, #0b0a14 0%, #050506 38%);
+    background: #191919;
     color: #f4f2ff;
     border-right: 1px solid rgba(155,140,255,.28);
     box-shadow: 30px 0 80px rgba(0,0,0,.5);
