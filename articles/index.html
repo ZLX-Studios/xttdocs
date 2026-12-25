@@ -13,6 +13,12 @@
   article. No ?id= (or only a modifier) opens Getting started directly —
   there is no landing/index view in here, and the sidebar exists purely
   for continuity: jumping between articles and sections without leaving.
+  The one exception is deliberately unreachable: a homepage view exists,
+  but NOTHING links to it — not the bar, not the sidebar, not the footer.
+  It renders only when the id ends with /fuckthehomepage after the direct
+  modifier (e.g. ?id=direct57/direct:stormy/fuckthehomepage; a bare
+  ?id=/fuckthehomepage also works, in the default stormy skin). Without
+  that exact suffix, the homepage does not exist. Officially.
   No compatibility compromises either: stormy uses scroll-driven
   animations, view transitions, backdrop-filter, color-mix, :has() and
   friends without apology. Old phones can cope or not; not our problem.
@@ -1265,6 +1271,136 @@
     ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   }
 
+  /* ============ THE HOMEPAGE THAT DOESN'T EXIST ============
+     Rendered only for the /fuckthehomepage suffix (see the script).
+     Nothing anywhere links here. Cards wear whichever skin the
+     direct modifier picked: stormy glass, purple fallback, or
+     plain boring white. */
+  .home-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-top: 18px;
+  }
+  @media (max-width: 560px) { .home-grid { grid-template-columns: 1fr; } }
+  @media (min-width: 561px) { .home-card:last-child { grid-column: span 2; } }
+  .home-card {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: block; padding: 22px;
+    border-radius: 20px;
+    text-decoration: none; font-weight: 400;
+    transition: border-color .25s ease, transform .35s cubic-bezier(.22,.8,.24,1),
+                box-shadow .35s ease, background .25s ease;
+  }
+  .home-card-num {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; font-weight: 700; letter-spacing: .14em;
+    transition: color .3s ease;
+  }
+  .home-card-title {
+    display: block; margin-top: 10px;
+    font-size: clamp(22px, 5vw, 28px); font-weight: 800; letter-spacing: -.02em;
+    overflow-wrap: anywhere; transition: color .3s ease;
+  }
+  .home-card-sub {
+    display: block; margin-top: 5px;
+    font-size: 14px; line-height: 1.5; transition: color .3s ease;
+  }
+  .home-card-read {
+    display: inline-block; margin-top: 16px;
+    font-size: 13px; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; transition: color .3s ease, transform .35s cubic-bezier(.22,.8,.24,1);
+  }
+  .home-card:hover .home-card-read { transform: translateX(4px); }
+
+  /* Stormy: same glass + fill-up hover as the prev/next cards. The
+     articles section itself goes transparent so cards aren't nested
+     inside a panel. */
+  body.stormy section.home-articles {
+    background: transparent; border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    padding: 0;
+  }
+  body.stormy section.home-articles:hover {
+    transform: none; border-color: transparent; box-shadow: none;
+  }
+  .stormy .home-card {
+    border: 1px solid var(--s-line-soft);
+    background: linear-gradient(165deg,
+      color-mix(in srgb, var(--s-panel2) 84%, transparent),
+      color-mix(in srgb, var(--s-panel) 84%, transparent) 62%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    color: var(--s-ink);
+  }
+  .stormy .home-card::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: var(--s-solid);
+    transform: scaleY(0); transform-origin: bottom;
+    transition: transform .42s cubic-bezier(.32,.72,.24,1);
+  }
+  .stormy .home-card:hover, .stormy .home-card:focus-visible {
+    transform: translateY(-3px); border-color: var(--s-solid);
+    box-shadow: 0 24px 56px color-mix(in srgb, var(--s-solid) 14%, transparent);
+  }
+  .stormy .home-card:hover::before, .stormy .home-card:focus-visible::before { transform: scaleY(1); }
+  .stormy .home-card:focus-visible { outline: 2px solid var(--s-ink); outline-offset: 3px; }
+  .stormy .home-card-num { color: var(--s-faint); }
+  .stormy .home-card-sub { color: var(--s-muted); }
+  .stormy .home-card-read { color: var(--s-ink); }
+  .stormy .home-card:hover .home-card-num, .stormy .home-card:hover .home-card-title,
+  .stormy .home-card:hover .home-card-read,
+  .stormy .home-card:focus-visible .home-card-num, .stormy .home-card:focus-visible .home-card-title,
+  .stormy .home-card:focus-visible .home-card-read { color: var(--s-on-solid); }
+  .stormy .home-card:hover .home-card-sub, .stormy .home-card:focus-visible .home-card-sub {
+    color: color-mix(in srgb, var(--s-on-solid) 72%, transparent);
+  }
+
+  /* Fallback (direct:index): purple, snowing indoors, as ever. */
+  .direct .home-card {
+    border: 1px solid rgba(155,140,255,.35);
+    background: rgba(10,9,24,.72);
+    color: #ffffff;
+  }
+  .direct .home-card:hover, .direct .home-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: rgba(155,140,255,.8);
+    background: rgba(155,140,255,.14);
+  }
+  .direct .home-card:focus-visible { outline: 2px solid #cfc6ff; outline-offset: 3px; }
+  .direct .home-card-num { color: #9b8cff; }
+  .direct .home-card-sub { color: #cfc8ff; }
+  .direct .home-card-read { color: #cfc6ff; }
+  .direct.light .home-card {
+    background: rgba(255,255,255,.8);
+    border-color: rgba(109,93,240,.35);
+    color: #191919;
+  }
+  .direct.light .home-card:hover, .direct.light .home-card:focus-visible {
+    border-color: rgba(109,93,240,.8);
+    background: rgba(109,93,240,.1);
+  }
+  .direct.light .home-card-num { color: #6d5df0; }
+  .direct.light .home-card-sub { color: #3d3a52; }
+  .direct.light .home-card-read { color: #5a4bd6; }
+
+  /* direct:null: plain. The homepage gets no special treatment here. */
+  .boring .home-card {
+    border: 1px solid #cccccc;
+    border-radius: 0;
+    color: #000000;
+  }
+  .boring .home-card:hover { background: #f5f5f5; }
+  .boring .home-card-num { color: #555555; }
+  .boring .home-card-sub { color: #555555; }
+  .boring .home-card-read { color: #0000ee; text-transform: none; letter-spacing: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-card, .home-card-read, .stormy .home-card::before { transition: none; }
+    .home-card:hover, .stormy .home-card:hover { transform: none; }
+    .home-card:hover .home-card-read { transform: none; }
+  }
+
   [hidden] { display: none !important; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1408,10 +1544,20 @@
     : 'stormy';
   var slug = articleId.split('/direct:')[0].replace(/^direct:[^/]*$/, '').toLowerCase();
 
+  /* THE HOMEPAGE THAT DOESN'T EXIST: it renders ONLY when the id ends
+     with /fuckthehomepage after the direct modifier —
+     ?id=direct57/direct:stormy/fuckthehomepage — or as a bare
+     ?id=/fuckthehomepage (stormy, the default). Nothing in the bar,
+     sidebar or footer links here; the suffix must be typed by hand.
+     Any other shape (suffix mid-id, extra segments after it) is just
+     a normal article request and never reaches the homepage. */
+  var secretHome = /(^\/fuckthehomepage\/?$|direct:[A-Za-z0-9_-]+\/fuckthehomepage\/?$)/i.test(articleId.trim());
+
   /* NO READER HOMEPAGE: no article asked for means Getting started,
      straight into the reader. The URL is corrected in place so what
-     you see is what you can copy. There is no landing view to land on. */
-  if (!slug) {
+     you see is what you can copy. There is no landing view to land on
+     (the secret suffix above is never rewritten away). */
+  if (!slug && !secretHome) {
     slug = 'getting-started';
     history.replaceState(null, '', '?id=' + slug + '/direct:' + effMod + window.location.hash);
   }
@@ -1687,11 +1833,60 @@
   var articleEl = document.getElementById('article');
   articleEl.className = stormy ? 'stormy-wrap' : styled ? 'direct-wrap' : 'boring-wrap';
 
-  var current = findArticle(slug);
+  var current = secretHome ? null : findArticle(slug);
   var tocSections = [];
   var html = '';
 
-  if (current) {
+  if (secretHome) {
+    /* The forbidden homepage. Reached by typing, never by clicking:
+       every link ON this page points at an article (or out of the
+       reader) — none of them points back here. */
+    document.title = 'Fuck the homepage — XTT Docs';
+    tocSections = [
+      { id: 'articles', heading: 'Pick an article' },
+      { id: 'skins', heading: 'Three skins, same reader' },
+      { id: 'fine-print', heading: 'The fine print' }
+    ];
+    html += '<p class="crumb">XTT Docs &nbsp;/&nbsp; <b>fuckthehomepage</b></p>';
+    html += '<h1 class="long">Fuck the homepage.</h1>';
+    html += '<p class="lead">Congratulations. You found the reader homepage, which <strong>officially does not exist</strong>, ' +
+      'by typing the one suffix nobody was ever supposed to type. There is no button for this. There never will be. ' +
+      'The sidebar denies everything.</p>';
+    if (stormy) {
+      html += '<div class="article-meta">' +
+        '<span class="meta-pill"><b>' + ARTICLES.length + '</b> articles</span>' +
+        '<span class="meta-pill"><b>3</b> skins</span>' +
+        '<span class="meta-pill"><b>0</b> links to this page</span>' +
+        '<span class="meta-pill">Skin: <b>direct:' + effMod + '</b></span></div>';
+    }
+    html += '<section id="articles" class="home-articles"><h2>Pick an article, since you’re here</h2>' +
+      '<div class="home-grid">';
+    for (var a = 0; a < ARTICLES.length; a++) {
+      html += '<a class="home-card" href="' + articleHref(ARTICLES[a].slug) + '">' +
+        '<span class="home-card-num">' + String(a + 1).padStart(2, '0') + '</span>' +
+        '<span class="home-card-title">' + esc(ARTICLES[a].title) + '</span>' +
+        '<span class="home-card-sub">' + esc(ARTICLES[a].sub) + '</span>' +
+        '<span class="home-card-read">Read article &rarr;</span></a>';
+    }
+    html += '</div></section>';
+    html += '<section id="skins"' + (stormy ? ' data-num="02"' : '') + '><h2>Three skins, same reader</h2>' +
+      '<p>The modifier in your URL picked this outfit. The homepage obeys it like everything else — ' +
+      'it is a secret, not a special snowflake. Well. In one skin it literally snows.</p><ul>' +
+      '<li><a href="?id=getting-started/direct:stormy"><code>direct:stormy</code></a> — the default. Black and white, matching the Docs homepage, dramatic but tasteful.</li>' +
+      '<li><a href="?id=getting-started/direct:null"><code>direct:null</code></a> — plain white, unchanged since forever, refusing all fashion advice. Yes, even here.</li>' +
+      '<li><a href="?id=getting-started/direct:index"><code>direct:index</code></a> — the old purple reader, demoted to fallback duty, snowing indoors.</li>' +
+      '</ul><p>Swap the modifier, keep the suffix, and this page changes clothes. Drop the suffix and it stops existing, ' +
+      'which is the healthiest relationship a homepage has ever had with its readers.</p></section>';
+    html += '<section id="fine-print"' + (stormy ? ' data-num="03"' : '') + '><h2>The fine print</h2><ul>' +
+      '<li><strong>No link leads here.</strong> Not in the top bar, not in the sidebar, not in any footer. If you arrived by clicking, you are lying or dreaming.</li>' +
+      '<li><strong>Without the suffix, there is no homepage.</strong> Open the reader with no article picked and it opens Getting started immediately, like it means it. Lobbies are for hotels.</li>' +
+      '<li><strong>The suffix goes after the modifier:</strong> <code>?id=direct57/direct:stormy/fuckthehomepage</code>. A bare <code>?id=/fuckthehomepage</code> also works, in stormy, because even secrets get defaults.</li>' +
+      '<li><strong>Tell no one.</strong> Or tell everyone, but make them type it. Character building.</li>' +
+      '</ul></section>';
+    html += '<a class="back" id="back-link" href="https://xtt.one">&larr;&nbsp; Back to xtt.one</a>';
+    html += '<footer><span>docs.xtt.one/articles/?id=getting-started/direct:' + effMod +
+      '/fuckthehomepage</span><span><a href="https://xtt.one">xtt.one</a></span></footer>';
+  } else if (current) {
     document.title = current.title + ' — XTT Docs';
     tocSections = current.sections;
     html += '<p class="crumb">XTT Docs &nbsp;/&nbsp; <b>' + esc(current.slug) + '</b></p>';
