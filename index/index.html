@@ -40,10 +40,10 @@
   a{color:inherit}
   ::selection{background:#fff;color:#000}
 
-  /* ---------- slim black top bar (classic XTT Grey comes later) ---------- */
+  /* ---------- slim top bar in classic XTT Grey ---------- */
   .topbar{
     position:fixed;inset:0 0 auto 0;height:var(--bar-h);z-index:60;
-    background:#000;
+    background:#191919;
     border-bottom:1px solid var(--line-soft);
     display:flex;align-items:center;
     padding:0 10px;
@@ -76,7 +76,7 @@
   }
   .topbar .home-link:active{color:#fff}
 
-  /* ---------- black sidebar ---------- */
+  /* ---------- XTT Grey sidebar ---------- */
   .scrim{
     position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.68);
     opacity:0;pointer-events:none;transition:opacity .28s ease;
@@ -86,7 +86,7 @@
   .sidebar{
     position:fixed;top:0;left:0;bottom:0;z-index:55;
     width:min(300px,86vw);
-    background:#000;border-right:1px solid var(--line-soft);
+    background:#191919;border-right:1px solid var(--line-soft);
     transform:translateX(-102%);transition:transform .32s cubic-bezier(.32,.72,.24,1);
     display:flex;flex-direction:column;
     padding:calc(var(--bar-h) + 14px) 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
