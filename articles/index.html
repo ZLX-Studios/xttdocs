@@ -355,7 +355,15 @@
     padding: max(20px, env(safe-area-inset-top, 0px)) 20px 18px;
     border-bottom: 1px solid rgba(155,140,255,.16);
   }
-  .sidebar-head .logo { height: 24px; width: auto; display: block; }
+  .sidebar-head .logo {
+    height: 24px;
+    width: auto;
+    max-width: 70%;
+    object-fit: contain;
+    object-position: left center;
+    flex: none;
+    display: block;
+  }
   #sidebar-close {
     margin-left: auto;
     width: 40px; height: 40px;
