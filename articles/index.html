@@ -15,10 +15,14 @@
   for continuity: jumping between articles and sections without leaving.
   The one exception is deliberately unreachable: a homepage view exists,
   but NOTHING links to it — not the bar, not the sidebar, not the footer.
-  It renders only when the id ends with /fuckthehomepage after the direct
-  modifier (e.g. ?id=direct57/direct:stormy/fuckthehomepage; a bare
-  ?id=/fuckthehomepage also works, in the default stormy skin). Without
-  that exact suffix, the homepage does not exist. Officially.
+  It renders only when the id ends EXACTLY with /fuckthehomepage after
+  the direct modifier (e.g. ?id=direct57/direct:stormy/fuckthehomepage;
+  a bare ?id=/fuckthehomepage also works, in the default stormy skin).
+  Without that exact suffix, the homepage does not exist. Officially.
+  Its SHARE button copies what looks like the real secret link, except
+  for one single invisible typo at the very end: a trailing slash, and
+  after the slash, a space. That link lands on a normal article, never
+  here. The button says "Link copied" like it means it. It does not.
   No compatibility compromises either: stormy uses scroll-driven
   animations, view transitions, backdrop-filter, color-mix, :has() and
   friends without apology. Old phones can cope or not; not our problem.
@@ -40,12 +44,19 @@
   dotted hero glow, panel cards — and its top bar and sidemenu are a 100%
   match: slim XTT Grey (#191919) bar, hamburger left, white XTTDOCS logo
   centered, light-mode toggle and xtt.one link right; opening the sidebar
-  slides the bar up out of the way. The sidebar holds an Articles dropdown
-  (top), on-this-page links with scrollspy, an XTT Links dropdown, and
+  slides the bar up out of the way. The sidebar is a 100% copy of the
+  homepage's: Articles dropdown on top (homepage order, subtitles,
+  counts and arrows), XTT Links directly below it, then on-this-page
+  links with scrollspy, and
   settings: light mode (remembered) and optional menu music —
   "Burning Bright", off by default, served from /menu-music.mp3 on the live
   site (assets/menu-music.mp3 in the Muse artifact preview).
   The fallback (direct:index) and direct:null keep the previous bar/sidebar.
+
+  Every article link propagates the current modifier, and the default
+  is direct:stormy — direct:null only ever appears if the reader
+  arrived with it on purpose. There is also, by direct order, some
+  profanity in the copy now. Fuck lobbies.
 
   Logo: on the live site it sits next to this file (xttdocs-white.png);
   in the Muse artifact preview it lives under assets/. The script below picks
@@ -599,13 +610,6 @@
   .switch[aria-checked="true"] { background: #9b8cff; border-color: #9b8cff; }
   .switch[aria-checked="true"]::after { transform: translateX(21px); background: #ffffff; }
   .switch:focus-visible { outline: 2px solid #9b8cff; outline-offset: 3px; }
-  .music-note {
-    margin: 2px 14px 0;
-    font-size: 12.5px;
-    color: #8f8aa8;
-    min-height: 1.2em;
-  }
-  .music-note .eq { color: #9b8cff; letter-spacing: .2em; }
 
   .sidebar-foot {
     margin-top: auto;
@@ -622,14 +626,13 @@
   #sidebar a.sidebar-link { color: #d9d4f7; }
   #sidebar a.sidebar-link:hover,
   #sidebar a.sidebar-link.active { color: #ffffff; }
-  #sidebar p.sidebar-label, #sidebar p.music-note {
+  #sidebar p.sidebar-label {
     font-size: 11px;
     line-height: 1.4;
     color: #77718f;
     max-width: none;
     margin-bottom: 10px;
   }
-  #sidebar p.music-note { font-size: 12.5px; color: #8f8aa8; margin: 2px 14px 0; }
 
   /* ---- Light sidebar (top bar stays XTT Grey #191919) ---- */
   body.light #sidebar {
@@ -667,8 +670,6 @@
   body.light .switch::after { background: #8a86a3; }
   body.light .switch[aria-checked="true"] { background: #6d5df0; border-color: #6d5df0; }
   body.light .switch[aria-checked="true"]::after { background: #ffffff; }
-  body.light #sidebar p.music-note { color: #6f6a8a; }
-  body.light .music-note .eq { color: #6d5df0; }
   body.light .sidebar-foot { border-top-color: rgba(109,93,240,.16); color: #8a86a3; }
   body.light .sidebar-foot .mono { color: #6f6a8a; }
 
@@ -969,7 +970,7 @@
     border-bottom: 0;
     background: transparent;
   }
-  body.stormy .sidebar-head .logo { height: 20px; }
+  body.stormy .sidebar-head .logo { height: 20px; flex: 0 1 auto; }
   body.stormy.light #sidebar .logo { filter: invert(1); }
   body.stormy #sidebar-close {
     width: 44px; height: 44px; flex: 0 0 44px;
@@ -1005,8 +1006,8 @@
     padding: 2px 8px;
   }
   body.stormy .dropdown-panel { transition: grid-template-rows .32s cubic-bezier(.32,.72,.24,1); }
-  body.stormy .dropdown-inner { padding: 0 2px; }
-  body.stormy .dropdown-inner .sidebar-link:first-child { margin-top: 8px; }
+  body.stormy .dropdown-inner { padding: 8px 2px 2px; }
+  body.stormy .dropdown-inner .sidebar-link:first-child { margin-top: 0; }
   body.stormy #sidebar a.sidebar-link {
     min-height: 48px;
     padding: 10px;
@@ -1016,7 +1017,8 @@
     font-weight: 600;
   }
   body.stormy #sidebar a.sidebar-link:hover { background: var(--side-wash); color: var(--side-ink); transform: none; }
-  body.stormy #sidebar a.sidebar-link.active {
+  body.stormy #sidebar a.sidebar-link.active,
+  body.stormy #sidebar a.sidebar-link.current {
     background: var(--side-wash-strong);
     color: var(--side-ink);
     box-shadow: inset 0 0 0 1px var(--side-line);
@@ -1025,7 +1027,7 @@
   body.stormy .sidebar-link .dot { background: var(--side-ink); box-shadow: none; }
   body.stormy .sidebar-link.active .dot { background: var(--side-ink); box-shadow: none; }
   body.stormy .sidebar-link .sub { color: var(--side-muted); font-weight: 500; word-break: break-all; }
-  body.stormy .sidebar-link .ext { color: var(--side-faint); font-size: 15px; }
+  body.stormy .sidebar-link .ext { color: var(--side-faint); font-size: 15px; flex: 0 0 auto; }
   body.stormy .sidebar-group { margin-bottom: 0; }
   body.stormy #sidebar p.sidebar-label {
     font-size: 11px;
@@ -1033,7 +1035,7 @@
     color: var(--side-faint);
     margin: 18px 10px 8px;
   }
-  body.stormy .setting-row { min-height: 56px; padding: 10px; margin-bottom: 0; border-radius: 12px; }
+  body.stormy .setting-row { min-height: 56px; padding: 10px; margin-bottom: 0; border-radius: 12px; gap: 12px; }
   body.stormy .setting-row:hover { background: transparent; }
   body.stormy .setting-text { flex: 1; }
   body.stormy .setting-name { font-weight: 600; color: var(--side-ink); }
@@ -1062,8 +1064,6 @@
   body.stormy .eq i:nth-child(2) { height: 100%; animation-delay: .18s; }
   body.stormy .eq i:nth-child(3) { height: 45%; animation-delay: .36s; }
   @keyframes stormy-eq { 0%,100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
-  body.stormy #sidebar p.music-note { color: var(--side-muted); margin: 2px 10px 0; }
-  body.stormy .music-note .eq { color: var(--side-ink); }
   body.stormy .sidebar-foot {
     margin-top: auto;
     padding: 18px 10px 0;
@@ -1073,7 +1073,6 @@
     line-height: 1.55;
   }
   body.stormy .sidebar-foot .mono { color: var(--side-ink); font-size: 11.5px; }
-  body.stormy #sidebar a.sidebar-link.docs-extra { display: none; }
 
 
   /* ============ STORMY, ALL OUT — no compatibility, no mercy ============
@@ -1113,6 +1112,7 @@
     animation-timeline: scroll(root block);
   }
   @keyframes read-progress { to { transform: scaleX(1); } }
+  body.sidebar-open #read-progress { opacity: 0; }
 
   /* Hero entrance + section reveals, driven by scroll position. */
   @keyframes stormy-hero-in { from { opacity: 0; transform: translateY(20px); filter: blur(6px); } }
@@ -1395,7 +1395,107 @@
   .boring .home-card-sub { color: #555555; }
   .boring .home-card-read { color: #0000ee; text-transform: none; letter-spacing: 0; }
 
+  /* SHARE box — secret screen only. Copies a link that looks exactly
+     like this page's real one. Looks like. (Slash, then a space.) */
+  .share-box {
+    margin-top: 28px;
+    padding: 24px 22px;
+    border-radius: 20px;
+    text-align: center;
+  }
+  .share-title {
+    margin: 0;
+    font-size: clamp(22px, 5vw, 28px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+  .share-text { margin: 8px auto 0; max-width: 34em; font-size: 15.5px; line-height: 1.6; }
+  .share-link {
+    display: block;
+    margin: 18px auto 0;
+    max-width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(12px, 3.4vw, 14px);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 18px;
+    min-height: 54px;
+    min-width: 190px;
+    padding: 0 34px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    cursor: pointer;
+    transition: transform .25s cubic-bezier(.22,.8,.24,1), opacity .25s ease;
+  }
+  .share-btn:hover { transform: translateY(-2px); }
+  .share-btn:active { transform: translateY(0); }
+  .share-feedback {
+    display: block;
+    margin-top: 12px;
+    min-height: 1.5em;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .stormy .share-box {
+    border: 1px solid var(--s-line-soft);
+    background: linear-gradient(165deg,
+      color-mix(in srgb, var(--s-panel2) 84%, transparent),
+      color-mix(in srgb, var(--s-panel) 84%, transparent) 62%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: 0 18px 50px color-mix(in srgb, var(--s-solid) 6%, transparent);
+  }
+  .stormy .share-title { color: var(--s-ink); }
+  .stormy .share-text { color: var(--s-muted); }
+  .stormy .share-link { color: var(--s-faint); }
+  .stormy .share-btn { background: var(--s-solid); color: var(--s-on-solid); }
+  .stormy .share-btn:focus-visible { outline: 2px solid var(--s-ink); outline-offset: 3px; }
+  .stormy .share-feedback { color: var(--s-ink); }
+  .direct .share-box {
+    border: 1px solid rgba(155,140,255,.35);
+    background: rgba(10,9,24,.72);
+  }
+  .direct .share-title { color: #ffffff; }
+  .direct .share-text { color: #cfc8ff; }
+  .direct .share-link { color: #8f8aa8; }
+  .direct .share-btn { background: #9b8cff; color: #100c26; }
+  .direct .share-btn:focus-visible { outline: 2px solid #cfc6ff; outline-offset: 3px; }
+  .direct .share-feedback { color: #ffffff; }
+  .direct.light .share-box {
+    background: rgba(255,255,255,.8);
+    border-color: rgba(109,93,240,.35);
+  }
+  .direct.light .share-title { color: #191919; }
+  .direct.light .share-text { color: #3d3a52; }
+  .direct.light .share-link { color: #6f6a8a; }
+  .direct.light .share-btn { background: #6d5df0; color: #ffffff; }
+  .direct.light .share-feedback { color: #191919; }
+  .boring .share-box {
+    border: 1px solid #cccccc;
+    border-radius: 0;
+    text-align: left;
+  }
+  .boring .share-title { font-size: 19px; }
+  .boring .share-text { margin-left: 0; }
+  .boring .share-link { color: #555555; }
+  .boring .share-btn { background: #000000; color: #ffffff; border-radius: 0; }
+  .boring .share-btn:focus-visible { outline: 2px solid #000000; outline-offset: 3px; }
+  .boring .share-feedback { color: #000000; }
+
   @media (prefers-reduced-motion: reduce) {
+    .share-btn { transition: none; }
+    .share-btn:hover { transform: none; }
     .home-card, .home-card-read, .stormy .home-card::before { transition: none; }
     .home-card:hover, .stormy .home-card:hover { transform: none; }
     .home-card:hover .home-card-read { transform: none; }
@@ -1419,23 +1519,23 @@
 
 <!-- ================= TOP BAR + SIDEBAR ================= -->
 <header id="topbar">
-  <button id="menu-button" type="button" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+  <button id="menu-button" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
     <span></span><span></span><span></span>
   </button>
-  <a class="topbar-brand" href="https://docs.xtt.one/index/" aria-label="XTTDOCS home">
+  <a class="topbar-brand" href="https://docs.xtt.one/index" aria-label="XTTDOCS home">
     <img class="logo" data-logo src="xttdocs-white.png" alt="XTTDOCS">
   </a>
-  <button id="theme-button" type="button" aria-label="Turn on light mode" aria-pressed="false">
+  <button id="theme-button" type="button" aria-label="Switch to light mode" aria-pressed="false">
     <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
   </button>
   <a class="home-link" href="https://www.xtt.one/">xtt.one</a>
 </header>
 <div id="sidebar-backdrop" aria-hidden="true"></div>
-<aside id="sidebar" aria-label="XTT Docs navigation" inert>
+<aside id="sidebar" aria-label="XTT navigation" inert>
   <div class="sidebar-head">
     <img class="logo" data-logo src="xttdocs-white.png" alt="XTTDOCS">
-    <button id="sidebar-close" type="button" aria-label="Close navigation menu">
+    <button id="sidebar-close" type="button" aria-label="Close menu">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
     </button>
   </div>
@@ -1449,11 +1549,6 @@
       <div class="dropdown-panel" id="articles-panel">
         <div class="dropdown-inner" id="articles-list"></div>
       </div>
-    </div>
-
-    <div class="sidebar-group" id="sidebar-toc" hidden>
-      <p class="sidebar-label">On this page</p>
-      <div id="toc-list"></div>
     </div>
 
     <!-- XTT links dropdown -->
@@ -1481,11 +1576,13 @@
           <a class="sidebar-link" href="https://www.xtt.one/play/">
             <span class="dot"></span><span>XTTPLAY<span class="sub">xtt.one/play</span></span><span class="ext">&rarr;</span>
           </a>
-          <a class="sidebar-link docs-extra" href="https://docs.xtt.one/index/">
-            <span class="dot"></span><span>XTT Docs<span class="sub">All articles</span></span><span class="ext">&rarr;</span>
-          </a>
         </div>
       </div>
+    </div>
+
+    <div class="sidebar-group" id="sidebar-toc" hidden>
+      <p class="sidebar-label">On this page</p>
+      <div id="toc-list"></div>
     </div>
 
     <div class="sidebar-group">
@@ -1500,17 +1597,16 @@
       <div class="setting-row" id="music-setting">
         <span class="setting-text">
           <span class="setting-name">Menu music <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span>
-          <span class="setting-sub">Burning Bright — off until you turn it on</span>
+          <span class="setting-sub" id="music-sub">Burning Bright — off until you turn it on</span>
         </span>
-        <button class="switch" id="music-switch" type="button" role="switch" aria-checked="false" aria-label="Menu music"></button>
+        <button class="switch" id="music-switch" type="button" role="switch" aria-checked="false" aria-label="Menu music: Burning Bright"></button>
       </div>
-      <p class="music-note" id="music-note"></p>
     </div>
   </nav>
   <div class="sidebar-foot">
     <span class="foot-fallback"><span class="mono">docs.xtt.one/articles/</span><br>
-    Free Forever — except direct57.</span>
-    <span class="foot-stormy">Reading an article? It opens on <span class="mono">docs.xtt.one/articles/</span> — stormy by default, plain white with <span class="mono">direct:null</span>, and the old purple reader hiding behind <span class="mono">direct:index</span>.</span>
+    Free Forever — except direct57, the cheeky bastard.</span>
+    <span class="foot-stormy">Reading an article? It opens on <span class="mono">docs.xtt.one/articles/</span> — <span class="mono">direct:stormy</span> by default, because plain white can fuck right off to <span class="mono">direct:null</span> where it belongs. Old purple reader? <span class="mono">direct:index</span>. You’re welcome.</span>
   </div>
 </aside>
 <audio id="menu-music" loop preload="none" src="/menu-music.mp3"></audio>
@@ -1545,13 +1641,15 @@
   var slug = articleId.split('/direct:')[0].replace(/^direct:[^/]*$/, '').toLowerCase();
 
   /* THE HOMEPAGE THAT DOESN'T EXIST: it renders ONLY when the id ends
-     with /fuckthehomepage after the direct modifier —
+     EXACTLY with /fuckthehomepage after the direct modifier —
      ?id=direct57/direct:stormy/fuckthehomepage — or as a bare
      ?id=/fuckthehomepage (stormy, the default). Nothing in the bar,
      sidebar or footer links here; the suffix must be typed by hand.
-     Any other shape (suffix mid-id, extra segments after it) is just
-     a normal article request and never reaches the homepage. */
-  var secretHome = /(^\/fuckthehomepage\/?$|direct:[A-Za-z0-9_-]+\/fuckthehomepage\/?$)/i.test(articleId.trim());
+     No trimming, no optional trailing slash: ".../fuckthehomepage/ "
+     (slash, then a space — see the SHARE button, the lying bastard)
+     does NOT match, and neither does a bare trailing slash. Any
+     other shape is just a normal article request. */
+  var secretHome = /(^\/fuckthehomepage$|direct:[A-Za-z0-9_-]+\/fuckthehomepage$)/i.test(articleId);
 
   /* NO READER HOMEPAGE: no article asked for means Getting started,
      straight into the reader. The URL is corrected in place so what
@@ -1607,7 +1705,7 @@
         { id: 'how-docs-work', heading: 'How these docs work', blocks: [
           { p: 'Every article lives at `docs.xtt.one/articles/` and is picked by the `?id=` in the URL — for example, `?id=getting-started` is this page. Congratulations, you have already mastered the hardest part, which was clicking a link.' },
           { p: 'The bit after the slash is the **direct57 Modifier**, and it controls styling across the whole site. Say nothing and you get the default, `direct:stormy`: black and white, matching the Docs homepage, dramatic but tasteful, like a thunderstorm in a suit. `direct:null` means plain — black text on a white page, unchanged since forever, refusing all fashion advice. And `direct:index` is the old purple reader, demoted to fallback duty: dark, purple, snowing indoors. Same article in all three; only the outfit changes, like a very committed cosplayer.' },
-          { p: 'One more thing: **the reader has no homepage.** Open it with no article picked and it does not show you a landing page, a menu of menus, or a tasteful void — it opens this article, immediately, like it means it. The sidebar is for continuity: article to article, section to section, never back to some lobby. Lobbies are for hotels.' },
+          { p: 'One more thing: **the reader has no homepage.** Open it with no article picked and it does not show you a landing page, a menu of menus, or a tasteful void — it opens this article, immediately, like it means it. The sidebar is for continuity: article to article, section to section, never back to some lobby. Fuck lobbies. Lobbies are for hotels.' },
           { p: 'Prefer it bright but still styled? Open the sidebar and turn on **light mode**. The top bar stays Classic XTT Grey (`#191919`) — some things are sacred.' }
         ]}
       ]
@@ -1735,7 +1833,7 @@
       ]}
     ]},
     { id: 'faq', heading: 'Questions from the void', blocks: [
-      { p: '**“What does the 57 mean?”** It means direct57. Some numbers are load-bearing. Removing it would collapse the brand and possibly a small building.' },
+      { p: '**“What does the 57 mean?”** It means direct57, and that is the whole damn answer. Some numbers are load-bearing. Removing it would collapse the brand and possibly a small building.' },
       { p: '**“Can I guess slugs?”** You can try. The worst outcome is the NO TARGET screen, which is less a punishment and more a screensaver with confidence.' },
       { p: '**“Why is direct57 the Free Forever exception?”** Every rule needs exactly one exception or it gets smug. direct57 volunteered, or was volunteered, and now it carries that honour like a tiny redirect-shaped medal. Everything else in XTT stays free — see [Getting started](?id=getting-started/direct:' + effMod + ') for the full sermon.' },
       { p: '**“Is direct:stormy a redirect?”** No — in the docs it is the default skin, black and white like the homepage. The tag travels, the styling obeys, and somewhere a URL is feeling very powerful about a colon.' }
@@ -1743,7 +1841,7 @@
   );
   ARTICLES[2].sections.push(
     { id: 'etiquette', heading: 'Chat etiquette (the unofficial, binding kind)', blocks: [
-      { p: 'XTTCHAT runs on a simple social contract: be a person, not a pop-up ad. Say hello before dropping a link the size of a phone book. If you join the official server, lurk for a minute, get the vibe, then join in — every community has a vibe, and stepping on it is how you become a screenshot.' },
+      { p: 'XTTCHAT runs on a simple social contract: be a person, not a pop-up ad, and don’t be a dick about it. Say hello before dropping a link the size of a phone book. If you join the official server, lurk for a minute, get the vibe, then join in — every community has a vibe, and stepping on it is how you become a screenshot.' },
       { ul: [
         '**Servers** are rooms. Read the room. Literally, there are channels.',
         '**Friends** are people who agreed to this. Treasure them; the button was mutual.',
@@ -1761,7 +1859,7 @@
   ARTICLES[3].sections.push(
     { id: 'how-to-play', heading: 'How to play (and how to lose gracefully)', blocks: [
       { p: 'Pick a game, click, play. That is the tutorial. There is no 40-minute unskippable cutscene, no account wall, no “download our launcher to download the game that downloads the fun”. The browser is the console. The console was inside you all along, which is a weird thing to say about a browser, but here we are.' },
-      { p: 'Scheduled Scrolling deserves a special warning label: combos make it faster, level-ups offer upgrades, and every upgrade also makes it harder, because the game believes in you and expresses that belief through cruelty. Your high score will fall. Your dignity may follow. You will click restart anyway. Everyone clicks restart.' },
+      { p: 'Scheduled Scrolling deserves a special warning label: combos make it faster, level-ups offer upgrades, and every upgrade also makes it harder, because the game believes in you and expresses that belief through cruelty. Your high score will fall. Your dignity may follow. You will click restart anyway, swearing under your breath. Everyone clicks restart.' },
       { ul: [
         '**Search** when you know the name. **Filters** when you only know the vibe.',
         '**Featured** means start here. The shelf has opinions and it is not shy.',
@@ -1790,7 +1888,7 @@
       { p: '**“When does it launch?”** When it is ready. There is no date yet, and inventing one would just give the calendar something to laugh at. The [coming-soon page](https://xtt.one/create) is the official waiting room; the chairs are imaginary but comfortable.' },
       { p: '**“Will it be free?”** Free Forever, like everything else — the sole exception in XTT remains [direct57](?id=direct57/direct:' + effMod + '), which edits no videos and designs no circuit boards, so the crown is safe.' },
       { p: '**“Can I sign up early?”** There is nothing to sign up for yet. The sign says COMING SOON, not COMING SOON (WITH A WAITLIST AND A NEWSLETTER). When that changes, this article gets rewritten and the sign comes down in a small, dignified ceremony.' },
-      { p: '**“Four tools is a lot.”** Correct. Ambition is the entire point. A video editor alone would be sensible, and sensible has never once been the XTT way.' }
+      { p: '**“Four tools is a lot.”** Correct, and no shit. Ambition is the entire point. A video editor alone would be sensible, and sensible has never once been the XTT way.' }
     ]}
   );
 
@@ -1843,49 +1941,67 @@
        reader) — none of them points back here. */
     document.title = 'Fuck the homepage — XTT Docs';
     tocSections = [
-      { id: 'articles', heading: 'Pick an article' },
-      { id: 'skins', heading: 'Three skins, same reader' },
-      { id: 'fine-print', heading: 'The fine print' }
+      { id: 'articles', heading: 'Pick a fucking article' },
+      { id: 'skins', heading: 'Three skins, same damn reader' },
+      { id: 'fine-print', heading: 'The fucking fine print' }
     ];
     html += '<p class="crumb">XTT Docs &nbsp;/&nbsp; <b>fuckthehomepage</b></p>';
     html += '<h1 class="long">Fuck the homepage.</h1>';
-    html += '<p class="lead">Congratulations. You found the reader homepage, which <strong>officially does not exist</strong>, ' +
-      'by typing the one suffix nobody was ever supposed to type. There is no button for this. There never will be. ' +
-      'The sidebar denies everything.</p>';
+    html += '<p class="lead">Congratulations, you nosy little shit. You found the reader homepage, which <strong>officially does not exist</strong>, ' +
+      'by typing the one suffix nobody was ever supposed to type. There is no button for this. There never fucking will be. ' +
+      'The sidebar denies everything, the top bar saw nothing, and I will lie to your face about all of it.</p>';
     if (stormy) {
       html += '<div class="article-meta">' +
         '<span class="meta-pill"><b>' + ARTICLES.length + '</b> articles</span>' +
         '<span class="meta-pill"><b>3</b> skins</span>' +
-        '<span class="meta-pill"><b>0</b> links to this page</span>' +
+        '<span class="meta-pill"><b>0</b> fucking links here</span>' +
         '<span class="meta-pill">Skin: <b>direct:' + effMod + '</b></span></div>';
     }
-    html += '<section id="articles" class="home-articles"><h2>Pick an article, since you’re here</h2>' +
+    /* The SHARE button. It copies the link below — which looks like
+       this page's real address, because it basically is, except for
+       one single invisible typo at the very end: a trailing slash,
+       and after the slash, a space. That link does not open this
+       page. It never will. Confident feedback, zero hints. */
+    var shareSlug = /^[a-z0-9-]+$/.test(slug) ? slug : 'direct57';
+    var shareLink = 'https://docs.xtt.one/articles/?id=' + shareSlug +
+      '/direct:' + effMod + '/fuckthehomepage/ ';
+    html += '<div class="share-box">' +
+      '<p class="share-title">Share the secret</p>' +
+      '<p class="share-text">Go on. Send this shit to someone worthy — or to some random bastard, ' +
+      'I don’t give a fuck. They get the link, they type nothing, everybody wins. Probably.</p>' +
+      '<code class="share-link">' + esc(shareLink) + '</code>' +
+      '<button class="share-btn" id="share-secret" type="button" data-link="' + esc(shareLink) + '">' +
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>' +
+      '<span id="share-label">SHARE</span></button>' +
+      '<span class="share-feedback" id="share-feedback" aria-live="polite"></span></div>';
+    html += '<section id="articles" class="home-articles"><h2>Pick a fucking article, since you’re here</h2>' +
       '<div class="home-grid">';
     for (var a = 0; a < ARTICLES.length; a++) {
       html += '<a class="home-card" href="' + articleHref(ARTICLES[a].slug) + '">' +
         '<span class="home-card-num">' + String(a + 1).padStart(2, '0') + '</span>' +
         '<span class="home-card-title">' + esc(ARTICLES[a].title) + '</span>' +
         '<span class="home-card-sub">' + esc(ARTICLES[a].sub) + '</span>' +
-        '<span class="home-card-read">Read article &rarr;</span></a>';
+        '<span class="home-card-read">Read the damn article &rarr;</span></a>';
     }
     html += '</div></section>';
-    html += '<section id="skins"' + (stormy ? ' data-num="02"' : '') + '><h2>Three skins, same reader</h2>' +
+    html += '<section id="skins"' + (stormy ? ' data-num="02"' : '') + '><h2>Three skins, same damn reader</h2>' +
       '<p>The modifier in your URL picked this outfit. The homepage obeys it like everything else — ' +
-      'it is a secret, not a special snowflake. Well. In one skin it literally snows.</p><ul>' +
-      '<li><a href="?id=getting-started/direct:stormy"><code>direct:stormy</code></a> — the default. Black and white, matching the Docs homepage, dramatic but tasteful.</li>' +
-      '<li><a href="?id=getting-started/direct:null"><code>direct:null</code></a> — plain white, unchanged since forever, refusing all fashion advice. Yes, even here.</li>' +
-      '<li><a href="?id=getting-started/direct:index"><code>direct:index</code></a> — the old purple reader, demoted to fallback duty, snowing indoors.</li>' +
-      '</ul><p>Swap the modifier, keep the suffix, and this page changes clothes. Drop the suffix and it stops existing, ' +
-      'which is the healthiest relationship a homepage has ever had with its readers.</p></section>';
-    html += '<section id="fine-print"' + (stormy ? ' data-num="03"' : '') + '><h2>The fine print</h2><ul>' +
-      '<li><strong>No link leads here.</strong> Not in the top bar, not in the sidebar, not in any footer. If you arrived by clicking, you are lying or dreaming.</li>' +
-      '<li><strong>Without the suffix, there is no homepage.</strong> Open the reader with no article picked and it opens Getting started immediately, like it means it. Lobbies are for hotels.</li>' +
-      '<li><strong>The suffix goes after the modifier:</strong> <code>?id=direct57/direct:stormy/fuckthehomepage</code>. A bare <code>?id=/fuckthehomepage</code> also works, in stormy, because even secrets get defaults.</li>' +
-      '<li><strong>Tell no one.</strong> Or tell everyone, but make them type it. Character building.</li>' +
+      'it is a secret, not a special snowflake. Well. In one skin it literally fucking snows.</p><ul>' +
+      '<li><a href="?id=getting-started/direct:stormy"><code>direct:stormy</code></a> — the default. Black and white, matching the Docs homepage, dramatic as hell and proud of it.</li>' +
+      '<li><a href="?id=getting-started/direct:null"><code>direct:null</code></a> — plain white, unchanged since forever, refusing all fashion advice. Yes, even here, the stubborn bastard.</li>' +
+      '<li><a href="?id=getting-started/direct:index"><code>direct:index</code></a> — the old purple reader, demoted to fallback duty, snowing indoors like it pays rent.</li>' +
+      '</ul><p>Swap the modifier, keep the suffix, and this page changes clothes. Drop the suffix and it stops existing entirely — ' +
+      'gone, poof, fuck off — which is the healthiest relationship a homepage has ever had with its readers.</p></section>';
+    html += '<section id="fine-print"' + (stormy ? ' data-num="03"' : '') + '><h2>The fucking fine print</h2><ul>' +
+      '<li><strong>No link leads here.</strong> Not in the top bar, not in the sidebar, not in any footer. If you arrived by clicking, you are a lying bastard or you are dreaming.</li>' +
+      '<li><strong>Without the suffix, there is no homepage.</strong> Open the reader with no article picked and it opens Getting started immediately, like it fucking means it. Lobbies are for hotels, and hotels can fuck off too.</li>' +
+      '<li><strong>The suffix goes after the modifier:</strong> <code>?id=direct57/direct:stormy/fuckthehomepage</code>. A bare <code>?id=/fuckthehomepage</code> also works, in stormy, because even secrets get defaults, damn it.</li>' +
+      '<li><strong>Tell no one.</strong> Or tell everyone, but make the lazy shits type it themselves. Character building.</li>' +
       '</ul></section>';
     html += '<a class="back" id="back-link" href="https://xtt.one">&larr;&nbsp; Back to xtt.one</a>';
     html += '<footer><span>docs.xtt.one/articles/?id=getting-started/direct:' + effMod +
-      '/fuckthehomepage</span><span><a href="https://xtt.one">xtt.one</a></span></footer>';
+      '/fuckthehomepage</span><span>No homepage. Fuck lobbies.</span>' +
+      '<span><a href="https://xtt.one">xtt.one</a></span></footer>';
   } else if (current) {
     document.title = current.title + ' — XTT Docs';
     tocSections = current.sections;
@@ -1930,13 +2046,14 @@
     }
     html += '<a class="back" id="back-link" href="https://xtt.one">&larr;&nbsp; Back to xtt.one</a>';
     html += '<footer><span>docs.xtt.one/articles/?id=' + current.slug + '/direct:' +
-      effMod + '</span><span><a href="https://xtt.one">xtt.one</a></span></footer>';
+      effMod + '</span><span>No homepage. Fuck lobbies.</span>' +
+      '<span><a href="https://xtt.one">xtt.one</a></span></footer>';
   } else {
     var pretty = slug.split('/').pop().replace(/[-_]+/g, ' ').trim() || slug;
     document.title = pretty + ' — XTT Docs';
     html += '<p class="crumb">XTT Docs &nbsp;/&nbsp; <b>' + esc(slug) + '</b></p>';
     html += '<h1' + (pretty.length > 10 ? ' class="long"' : '') + '>' + esc(pretty) + '</h1>';
-    html += '<p class="lead">This article has not been written yet. It exists purely as a vibe, a rumour, a slug in a URL wearing a trench coat.</p>';
+    html += '<p class="lead">This article has not been written yet. It exists purely as a vibe, a rumour, a slug in a URL wearing a trench coat. Shit happens.</p>';
     html += '<p>You asked for <code>' + esc(articleId) + '</code>, and the docs responded with the written equivalent of a shrug. ' +
       'Either the link has a typo, the article is still in the oven, or you have discovered a secret page, in which case: congratulations, this is it, there is no prize.</p>' +
       '<p>Try the Articles menu up top — everything that actually exists is in there, showing off.</p>';
@@ -1946,6 +2063,47 @@
   }
   articleEl.innerHTML = html;
   articleEl.hidden = false;
+
+  if (secretHome) {
+    /* SHARE: copy the link exactly as built above — trailing slash,
+       then a space, no trimming anywhere, ever. Feedback is smug
+       and confident and hints at absolutely fucking nothing. */
+    var shareBtn = document.getElementById('share-secret');
+    var shareLabel = document.getElementById('share-label');
+    var shareFeedback = document.getElementById('share-feedback');
+    var shareTimer = null;
+    var shareDone = function () {
+      shareLabel.textContent = 'COPIED';
+      shareFeedback.textContent = 'Link copied. No take-backs, shithead.';
+      clearTimeout(shareTimer);
+      shareTimer = setTimeout(function () {
+        shareLabel.textContent = 'SHARE';
+        shareFeedback.textContent = '';
+      }, 2800);
+    };
+    var shareFallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = shareLink;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) shareDone();
+      else shareFeedback.textContent = 'Copy failed. Try again, damn it.';
+    };
+    shareBtn.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareLink).then(shareDone, shareFallback);
+      } else {
+        shareFallback();
+      }
+    });
+  }
 
   if (styled || stormy) {
     /* Button fills before navigating (purple in the fallback, solid in stormy). */
@@ -1960,15 +2118,28 @@
 
   /* ================= SIDEBAR: ARTICLES + TOC ================= */
   var articlesList = document.getElementById('articles-list');
-  /* Sidebar = continuity between articles. Nothing else gets in. */
+  /* Sidebar = continuity between articles. Nothing else gets in — no
+     Docs-home entry, no reader homepage, fuck lobbies. Order, titles
+     and subtitles are copied 1:1 from the XTTDOCS homepage sidebar;
+     the current article is highlighted and drops its arrow, exactly
+     like the homepage's current entry. Links propagate the modifier,
+     which is direct:stormy unless the reader arrived with another. */
+  var SIDEBAR_ARTICLES = [
+    { slug: 'direct57', title: 'direct57', sub: 'Redirect links & the direct: tag' },
+    { slug: 'xttchat', title: 'XTTCHAT', sub: 'Chat on chat.xtt.one' },
+    { slug: 'xttcreate', title: 'XTTCREATE', sub: 'The coming-soon creator suite' },
+    { slug: 'xttplay', title: 'XTTPLAY', sub: 'Free games, community-made too' },
+    { slug: 'getting-started', title: 'Getting Started', sub: 'New to XTT? Start here' }
+  ];
   var listHtml = '';
-  for (var n = 0; n < ARTICLES.length; n++) {
-    var art = ARTICLES[n];
+  for (var n = 0; n < SIDEBAR_ARTICLES.length; n++) {
+    var art = SIDEBAR_ARTICLES[n];
     var isCurrent = current && art.slug === current.slug;
-    listHtml += '<a class="sidebar-link' + (isCurrent ? ' active' : '') + '"' +
+    listHtml += '<a class="sidebar-link' + (isCurrent ? ' active current' : '') + '"' +
       (isCurrent ? ' aria-current="page"' : '') + ' href="' + articleHref(art.slug) + '">' +
       '<span class="dot"></span><span>' + esc(art.title) +
-      '<span class="sub">' + esc(art.sub) + '</span></span></a>';
+      '<span class="sub">' + esc(art.sub) + '</span></span>' +
+      (isCurrent ? '' : '<span class="ext">&rarr;</span>') + '</a>';
   }
   articlesList.innerHTML = listHtml;
 
@@ -1985,14 +2156,18 @@
   /* ================= LIGHT MODE (remembered) ================= */
   var themeButton = document.getElementById('theme-button');
   var themeSwitch = document.getElementById('theme-switch');
+  var themeSub = document.getElementById('theme-sub');
   var light = false;
   try { light = window.localStorage.getItem('xttdocs-theme') === 'light'; } catch (e) { light = false; }
 
   function applyTheme() {
     document.body.classList.toggle('light', light);
     themeButton.setAttribute('aria-pressed', light ? 'true' : 'false');
-    themeButton.setAttribute('aria-label', light ? 'Turn off light mode' : 'Turn on light mode');
+    themeButton.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
     themeSwitch.setAttribute('aria-checked', light ? 'true' : 'false');
+    themeSub.textContent = light
+      ? 'On — black on white, bar stays XTT Grey'
+      : 'Black on white, bar stays XTT Grey';
     if (styled && !light) startSnow();
   }
   function setTheme(on) {
@@ -2054,7 +2229,7 @@
   /* ================= MENU MUSIC (optional, off by default) ================= */
   var music = document.getElementById('menu-music');
   var musicSwitch = document.getElementById('music-switch');
-  var musicNote = document.getElementById('music-note');
+  var musicSub = document.getElementById('music-sub');
   /* /menu-music.mp3 on the live site; assets/ in the artifact preview. */
   music.src = onSite ? '/menu-music.mp3' : '/menu-music.mp3';
   var musicFallbackTried = false;
@@ -2089,7 +2264,7 @@
     musicOn = false;
     document.getElementById('music-setting').classList.remove('playing');
     musicSwitch.setAttribute('aria-checked', 'false');
-    musicNote.textContent = 'Couldn’t load the music file.';
+    musicSub.textContent = 'Burning Bright could not load, damn it';
   }
   musicSwitch.addEventListener('click', function () {
     musicOn = !musicOn;
@@ -2100,12 +2275,12 @@
       var attempt = music.play();
       if (attempt && attempt.catch) {
         attempt.then(function () {
-          musicNote.innerHTML = '<span class="eq">&#9835;</span> Now playing: Burning Bright';
+          musicSub.textContent = 'Now playing: Burning Bright';
           fadeTo(0.45);
         }).catch(function () { musicFailed(); });
       }
     } else {
-      musicNote.textContent = '';
+      musicSub.textContent = 'Burning Bright — off until you turn it on';
       fadeTo(0, function () { music.pause(); });
     }
   });
@@ -2125,7 +2300,7 @@
     /* The top bar slides up out of the way while the sidebar is open. */
     document.body.classList.toggle('sidebar-open', open);
     menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
-    menuButton.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+    menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     if (open) {
       sidebar.removeAttribute('inert');
       topbar.setAttribute('inert', '');
